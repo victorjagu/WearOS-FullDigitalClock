@@ -48,6 +48,17 @@ class MainActivity : ComponentActivity() {
         // Nos aseguramos de limpiar la bandera al iniciar para evitar que se quede pegada
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        // Iniciamos el servicio para darle tiempo al sistema a crearlo y que no se destruya si la pantalla se apaga muy rapido
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                StartService()
+            } else {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
+            }
+        } else {
+            StartService()
+        }
+
         // Interceptamos el cierre de Jetpack Compose cuando el usuario desliza por completo la pantalla para salir.
         onBackPressedDispatcher.addCallback(this) {
             // 1. Apagamos el segundero
